@@ -109,7 +109,8 @@
       if (error || !data) {
         activeRecipient = null;
         box.style.display = "block";
-        box.textContent = "Recipient not found.";
+      box.textContent = error ? `Error: ${error.message} (${error.code || ""})` : "Recipient not found.";
+
         return;
       }
 
