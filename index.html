@@ -26,7 +26,22 @@
     .err { display: block; background: #fee2e2; color: #991b1b; }
   </style>
 </head>
-<body>
+<body> <div id="auth-card" class="card">
+  <h2>Sign in to TollBox</h2>
+  <p class="sub">Use Google or a one-click email link.</p>
+
+  <button id="google-btn" type="button">Continue with Google</button>
+
+  <div style="text-align: center; margin: 14px 0; color: #6b7280; font-size: 0.85rem;">or</div>
+
+  <form id="magic-form">
+    <input id="email" type="email" placeholder="you@example.com" required />
+    <button id="magic-btn" type="submit" style="margin-top: 8px;">Send Magic Link</button>
+  </form>
+
+  <p id="auth-status" style="margin-top: 12px; font-size: 0.9rem;"></p>
+</div>
+
   <div class="card">
     <h1>TollBox</h1>
     <p class="sub">Knock with a micro-bond—or get waved straight through if you’re whitelisted.</p>
@@ -180,5 +195,90 @@ box.textContent = "Recipient not found.";
       document.getElementById("bondSummary").style.display = "none";
     }
   </script>
-</body>
+ <script type="module">
+  import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+  const SUPABASE_URL = 'https://setvpxrqoyfnzpalnapg.supabase.co';
+  const SUPABASE_PUBLISHABLE_KEY = 'PASTE_KEY_HERE';
+  const REDIRECT_URL = 'https://tollbox.kezoshuyeve.workers.dev';
+
+  const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  const statusEl = document.getElementById('auth-status');
+
+  const { data: { session } } = await supabase.auth.getSession();
+  if (session?.user && statusEl) {
+    statusEl.textContent = `Signed in as ${session.user.email}`;
+  }
+
+  document.getElementById('google-btn')?.addEventListener('click', async () => {
+    if (statusEl) statusEl.textContent = 'Redirecting to Google...';
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: REDIRECT_URL }
+    });
+    if (error && statusEl) statusEl.textContent = error.message;
+  });
+
+  document.getElementById('magic-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('email')?.value.trim();
+    if (!email) return;
+    if (statusEl) statusEl.textContent = 'Sending magic link...';
+
+    const { error } = await supabase.auth.signInWithOtp({
+      email,
+      options: { emailRedirectTo: REDIRECT_URL }
+    });
+
+    if (statusEl) {
+      statusEl.textContent = error
+        ? error.message
+        : `Magic link sent to ${email}. Check your inbox.`;
+    }
+  });
+</script>
+  <script type="module">
+  import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+  const SUPABASE_URL = 'https://setvpxrqoyfnzpalnapg.supabase.co';
+  const SUPABASE_PUBLISHABLE_KEY='sb_publishable_ej7O72s9DFJjd6ch99LCZg_f4ZbHj06';
+    
+  const REDIRECT_URL = 'https://tollbox.kezoshuyeve.workers.dev';
+
+  const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  const statusEl = document.getElementById('auth-status');
+
+  const { data: { session } } = await supabase.auth.getSession();
+  if (session?.user && statusEl) {
+    statusEl.textContent = `Signed in as ${session.user.email}`;
+  }
+
+  document.getElementById('google-btn')?.addEventListener('click', async () => {
+    if (statusEl) statusEl.textContent = 'Redirecting to Google...';
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: REDIRECT_URL }
+    });
+    if (error && statusEl) statusEl.textContent = error.message;
+  });
+
+  document.getElementById('magic-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('email')?.value.trim();
+    if (!email) return;
+    if (statusEl) statusEl.textContent = 'Sending magic link...';
+
+    const { error } = await supabase.auth.signInWithOtp({
+      email,
+      options: { emailRedirectTo: REDIRECT_URL }
+    });
+
+    if (statusEl) {
+      statusEl.textContent = error
+        ? error.message
+        : `Magic link sent to ${email}. Check your inbox.`;
+    }
+  });
+</script>
+<body>
 </html>
