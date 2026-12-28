@@ -211,6 +211,34 @@ box.textContent = "Recipient not found.";
   if (session?.user && statusEl) {
     statusEl.textContent = `Signed in as ${session.user.email}`;
   }
+     const signoutBtn = document.getElementById('signout-btn');
+  const googleBtn = document.getElementById('google-btn');
+  const magicForm = document.getElementById('magic-form');
+
+  function syncAuthControls(activeSession) {
+    const signedIn = Boolean(activeSession?.user);
+    if (googleBtn) googleBtn.style.display = signedIn ? 'none' : '';
+    if (magicForm) magicForm.style.display = signedIn ? 'none' : '';
+    if (signoutBtn) signoutBtn.style.display = signedIn ? 'inline-block' : 'none';
+  }
+
+  syncAuthControls(session);
+
+  supabase.auth.onAuthStateChange((_event, nextSession) => {
+    if (nextSession?.user && statusEl) {
+      statusEl.textContent = `Signed in as ${nextSession.user.email}`;
+    } else if (!nextSession?.user && statusEl) {
+      statusEl.textContent = '';
+    }
+    syncAuthControls(nextSession);
+  });
+
+  signoutBtn?.addEventListener('click', async () => {
+    await supabase.auth.signOut();
+    if (statusEl) statusEl.textContent = 'Signed out.';
+    syncAuthControls(null);
+  });
+
 
   document.getElementById('google-btn')?.addEventListener('click', async () => {
     if (statusEl) statusEl.textContent = 'Redirecting to Google...';
