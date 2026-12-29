@@ -32,7 +32,7 @@
 
   <button id="google-btn" type="button">Continue with Google</button>
 
-  <div style="text-align: center; margin: 14px 0; color: #6b7280; font-size: 0.85rem;">or</div>
+  <div id="auth-divider" style="text-align: center; margin: 14px 0; color: #6b7280; font-size: 0.85rem;">or</div>
 
   <form id="magic-form">
     <input id="email" type="email" placeholder="you@example.com" required />
@@ -214,11 +214,14 @@ box.textContent = "Recipient not found.";
      const signoutBtn = document.getElementById('signout-btn');
   const googleBtn = document.getElementById('google-btn');
   const magicForm = document.getElementById('magic-form');
-
+const authDivider = document.getElementById('auth-divider');
+   
   function syncAuthControls(activeSession) {
     const signedIn = Boolean(activeSession?.user);
     if (googleBtn) googleBtn.style.display = signedIn ? 'none' : '';
     if (magicForm) magicForm.style.display = signedIn ? 'none' : '';
+    if (authDivider) authDivider.style.display = signedIn ? 'none' : '';
+    
     if (signoutBtn) signoutBtn.style.display = signedIn ? 'inline-block' : 'none';
   }
 
