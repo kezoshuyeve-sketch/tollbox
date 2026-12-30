@@ -115,7 +115,13 @@
     async function lookupRecipient() {
       const username = document.getElementById("username").value.trim().toLowerCase();
       const box = document.getElementById("recipientBox");
-      if (!username) return;
+      if (!username) {
+  activeRecipient = null;
+  box.style.display = "block";
+  box.textContent = "Please enter a recipient username.";
+  return;
+      }
+      
 
       const { data, error } = await db
         .from("users")
