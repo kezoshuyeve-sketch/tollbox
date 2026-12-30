@@ -181,13 +181,30 @@ box.textContent = "Recipient not found.";
         return;
       }
 
-      await recalculateBond();
+      await recalculateBond();const senderName = document.getElementById("senderName").value.trim();
+const senderEmail = document.getElementById("senderEmail").value.trim().toLowerCase();
+const message = document.getElementById("message").value.trim();
+
+if (!senderName) {
+  showStatus("Please enter your name.", true);
+  return;
+}
+if (!senderEmail) {
+  showStatus("Please enter your email.", true);
+  return;
+}
+if (!message) {
+  showStatus("Please enter a message.", true);
+  return;
+}
+      
 
       const payload = {
         recipient_id: activeRecipient.id,
-        sender_name: document.getElementById("senderName").value.trim(),
-        sender_email: document.getElementById("senderEmail").value.trim().toLowerCase(),
-        message: document.getElementById("message").value.trim(),
+            sender_name: senderName,
+    sender_email: senderEmail,
+    message: message,
+        
         bond_amount: currentBond,
         status: "pending"
       };
